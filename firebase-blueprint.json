@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "WaitlistEntry": {
+      "title": "WaitlistEntry",
+      "description": "An early-access waitlist signup for Amazing 2027 including optional market research on consistency struggles.",
+      "type": "object",
+      "properties": {
+        "firstName": {
+          "type": "string",
+          "description": "Visitor's first name (optional short text).",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address for sending the early access link.",
+          "minLength": 3,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "consistencyStruggle": {
+          "type": "string",
+          "description": "Optional long-text response describing the #1 area the visitor struggles to stay consistent with.",
+          "minLength": 0,
+          "maxLength": 1200
+        },
+        "struggleCategory": {
+          "type": "string",
+          "description": "Normalized category tag derived from the consistency struggle for founder research filtering.",
+          "enum": [
+            "bible_reading",
+            "prayer",
+            "fasting",
+            "gratitude",
+            "fitness",
+            "consistency",
+            "other",
+            "unspecified"
+          ],
+          "maxLength": 32
+        },
+        "source": {
+          "type": "string",
+          "description": "Origin surface of the waitlist submission.",
+          "enum": ["web_waitlist"],
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-validated submission timestamp."
+        }
+      },
+      "required": [
+        "firstName",
+        "email",
+        "consistencyStruggle",
+        "struggleCategory",
+        "source",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly provisioned admin access record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 16
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/waitlist_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/WaitlistEntry" },
+      "description": "Publicly submittable, admin-readable waitlist entries containing contact email and market research insights."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted admin role records."
+    }
+  }
+}

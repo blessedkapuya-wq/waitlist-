@@ -1,0 +1,6 @@
+{
+  "name": "Amazing 2027 — Waitlist",
+  "description": "A simple, all-in-one space for Scripture, prayer, gratitude, and fasting. Built to help you start and finish your day with God. Get early access before the New Year rush.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

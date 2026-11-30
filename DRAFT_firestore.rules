@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'blessedkapuya@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidWaitlistEntry(data) {
+      return data.keys().hasAll([
+          'firstName',
+          'email',
+          'consistencyStruggle',
+          'struggleCategory',
+          'source',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'firstName',
+          'email',
+          'consistencyStruggle',
+          'struggleCategory',
+          'source',
+          'createdAt'
+        ])
+        && data.firstName is string
+        && data.firstName.size() <= 80
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.consistencyStruggle is string
+        && data.consistencyStruggle.size() <= 1200
+        && data.struggleCategory is string
+        && data.struggleCategory.size() <= 32
+        && data.struggleCategory in [
+          'bible_reading',
+          'prayer',
+          'fasting',
+          'gratitude',
+          'fitness',
+          'consistency',
+          'other',
+          'unspecified'
+        ]
+        && data.source is string
+        && data.source.size() <= 32
+        && data.source == 'web_waitlist'
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    match /waitlist_entries/{entryId} {
+      allow create: if isValidId(entryId) && isValidWaitlistEntry(incoming());
+      allow get: if isValidId(entryId) && isAdmin();
+      allow list: if isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(entryId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /test/connection {
+      allow get: if true;
+      allow list, create, update, delete: if false;
+    }
+  }
+}
